@@ -161,6 +161,7 @@ body.pannello-alto .btn-mappa { opacity: 0; pointer-events: none; }
   color: #fff; font: 800 13px/1 var(--font);
 }
 .marker-farmacia.approssimata { background: var(--arancio); }
+.marker-farmacia.con-ordini { background: #1f4fa8; font-size: 12px; }
 .marker-farmacia.attiva { transform: scale(1.35); box-shadow: 0 0 0 4px rgba(15,110,86,.35), 0 1px 4px rgba(0,0,0,.35); }
 .cluster {
   background: rgba(15,110,86,.25); border-radius: 50%;
@@ -204,3 +205,16 @@ body.pannello-alto .btn-mappa { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   .pannello, .btn-mappa { transition: none; }
 }
+
+/* Ordini */
+.tag-ordini { flex: none; font-size: .78rem; font-weight: 700; color: #1f4fa8; background: #e7eefb;
+  border-radius: 8px; padding: 3px 7px; white-space: nowrap; }
+.ordini { margin: 0 0 18px; padding: 12px; background: var(--sfondo-2); border: 1px solid var(--bordo); border-radius: 12px; }
+.ordini h3 { margin: 0 0 4px; font-size: 1rem; }
+.ordini-totale { margin: 0 0 10px; font-size: .92rem; color: var(--testo-2); }
+.ordini-totale b { color: #1f4fa8; font-size: 1.05rem; }
+.ordini-vuoto, .ordini-agente { margin: 8px 0 0; font-size: .84rem; color: var(--testo-2); }
+.tabella-ordini { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.tabella-ordini th { text-align: left; font-weight: 600; color: var(--testo-2); padding: 4px 4px; border-bottom: 1px solid var(--bordo); }
+.tabella-ordini td { padding: 5px 4px; border-bottom: 1px solid var(--bordo); vertical-align: top; }
+.tabella-ordini th:nth-child(n+2), .tabella-ordini td:nth-child(n+2) { text-align: right; white-space: nowrap; }

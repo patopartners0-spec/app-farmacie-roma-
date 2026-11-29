@@ -9,7 +9,7 @@
   var DESKTOP = window.matchMedia("(min-width: 900px)");
 
   var stato = { municipio: null, query: "", selezionata: null };
-  var dati = { farmacie: [], zone: {}, municipi: {}, geoMunicipi: null };
+  var dati = { farmacie: [], zone: {}, municipi: {}, geoMunicipi: null, ordini: null };
   var el = {
     pannello: document.getElementById("pannello"),
     maniglia: document.getElementById("maniglia"),
@@ -28,6 +28,12 @@
   function normalizza(s) {
     return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
       .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  }
+  function euro(v) {
+    return v.toLocaleString("it-IT", { minimumFractionDigits: 0, maximumFractionDigits: 0, useGrouping: "always" }) + " €";
+  }
+  function euro2(v) {
+    return v.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" }) + " €";
   }
   function plurale(n, uno, molti) { return n + " " + (n === 1 ? uno : molti); }
   function nomeMunicipio(num) {
@@ -67,7 +73,7 @@
   function iconaFarmacia(f, attiva) {
     return L.divIcon({
       className: "",
-      html: '<div class="marker-farmacia' + (f.p ? "" : " approssimata") + (attiva ? " attiva" : "") + '">+</div>',
+      html: '<div class="marker-farmacia' + (f.p ? "" : " approssimata") + (f._ordini ? " con-ordini" : "") + (attiva ? " attiva" : "") + '">' + (f._ordini ? "€" : "+") + '</div>',
       iconSize: [22, 22], iconAnchor: [11, 11],
     });
   }
@@ -250,7 +256,8 @@
       '<span class="icona-farmacia' + (f.p ? "" : " approssimata") + '" aria-hidden="true">+</span>' +
       '<span class="voce-testo"><span class="voce-titolo">' + esc(f._nome) + "</span>" +
       '<span class="voce-sotto">' + esc(f.i) + " · " + esc(dati.zone[f.z] || f.z) +
-      (stato.municipio ? "" : " · " + ROMANI[f.m]) + "</span></span></button></li>";
+      (stato.municipio ? "" : " · " + ROMANI[f.m]) + "</span></span>" +
+      (f._ordini ? '<span class="tag-ordini">' + euro(f._ordini.imp) + "</span>" : "") + "</button></li>";
   }
 
   function rendiRisultati(lista) {
@@ -277,11 +284,30 @@
       (f.t ? "<dt>Tipologia</dt><dd>" + esc(f.t) + "</dd>" : "") +
       (f.d ? "<dt>Attiva dal</dt><dd>" + esc(f.d) + "</dd>" : "") +
       "<dt>Cod. ministeriale</dt><dd>" + esc(f.id) + "</dd></dl>" +
+      rendiOrdini(f) +
       '<div class="azioni">' +
       '<a class="btn-primario" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
       f.la + "," + f.lo + '">Indicazioni</a>' +
       '<button class="btn-secondario" type="button" data-azione="copia" data-testo="' + esc(indirizzo) + '">Copia indirizzo</button>' +
       "</div></div>";
+    return h;
+  }
+
+  function rendiOrdini(f) {
+    if (!dati.ordini) return "";
+    var periodo = esc(dati.ordini.periodo || "");
+    if (!f._ordini) return '<div class="ordini"><h3>Ordini ' + periodo + '</h3><p class="ordini-vuoto">Nessun ordine registrato.</p></div>';
+    var o = f._ordini;
+    var h = '<div class="ordini"><h3>Ordini ' + periodo + "</h3>" +
+      '<p class="ordini-totale"><b>' + euro2(o.imp) + "</b> · " + plurale(o.q, "pezzo", "pezzi") + " · " +
+      plurale(o.righe.length, "referenza", "referenze") + "</p>" +
+      '<table class="tabella-ordini"><thead><tr><th>Prodotto</th><th>Pz</th><th>Importo</th></tr></thead><tbody>';
+    var agenti = {};
+    o.righe.forEach(function (r) {
+      agenti[r[3]] = 1;
+      h += "<tr><td>" + esc(r[0]) + "</td><td>" + r[1] + "</td><td>" + euro2(r[2]) + "</td></tr>";
+    });
+    h += "</tbody></table>" + '<p class="ordini-agente">Agente: ' + esc(Object.keys(agenti).join(", ")) + "</p></div>";
     return h;
   }
 
@@ -424,8 +450,11 @@
     return fetch(url).then(function (r) { if (!r.ok) throw new Error(url + ": " + r.status); return r.json(); });
   }
 
-  Promise.all([json("data/farmacie.json"), json("data/ex_municipi.geojson")]).then(function (res) {
-    var fa = res[0], gm = res[1];
+  Promise.all([json("data/farmacie.json"), json("data/ex_municipi.geojson"),
+    json("data/ordini.json").catch(function () { return null; })]).then(function (res) {
+    var fa = res[0], gm = res[1], ord = res[2];
+    dati.ordini = ord;
+    var perOrdini = (ord && ord.ordini) || {};
     dati.zone = fa.zone;
     dati.escluse = fa.escluse || 0;
     document.getElementById("info-escluse").textContent = dati.escluse
@@ -434,6 +463,11 @@
     dati.perId = {};
     dati.farmacie = fa.farmacie.map(function (f) {
       f._nome = capitalizza(f.n);
+      var righe = perOrdini[f.id];
+      if (righe && righe.length) {
+        f._ordini = { righe: righe, imp: 0, q: 0 };
+        righe.forEach(function (r) { f._ordini.q += r[1]; f._ordini.imp += r[2]; });
+      }
       f._cerca = normalizza([f.n, f.i, f.c, f.fr, f.z, fa.zone[f.z]].join(" "));
       f._marker = L.marker([f.la, f.lo], { icon: iconaFarmacia(f, false), title: f._nome, keyboard: false });
       f._marker._farmacia = f;

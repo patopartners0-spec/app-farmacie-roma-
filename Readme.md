@@ -15,6 +15,7 @@ GitHub Pages dalla cartella `docs/`.
 - Ricerca per nome, indirizzo, CAP o zona (senza distinzione di maiuscole e accenti).
 - Scheda farmacia: nome, indirizzo, CAP, ex municipio, zona urbanistica, tipologia, codice
   ministeriale, pulsanti «Indicazioni» e «Copia indirizzo».
+- Ordini del mese per farmacia (da `docs/data/ordini.json`): marker blu con «€», importo nell'elenco e tabella prodotti nella scheda.
 - Pulsante «La mia posizione».
 - Link condivisibili: `#m=4` (ex municipio IV), `#f=19519` (scheda di una farmacia), `#q=trullo` (ricerca).
 - Interfaccia per smartphone (pannello a scorrimento dal basso) e desktop (pannello laterale).
