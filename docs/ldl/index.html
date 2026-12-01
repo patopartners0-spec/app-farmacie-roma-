@@ -406,7 +406,11 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => vai(b.data
 $('stampa').onclick = () => window.print();
 $('nuovo').onclick = () => location.reload();
 calc();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update());
+  let ricaricata = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!ricaricata) { ricaricata = true; location.reload(); } });
+}
 </script>
 </body>
 </html>
