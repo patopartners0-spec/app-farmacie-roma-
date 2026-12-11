@@ -1,0 +1,10 @@
+{
+  "name": "charlie",
+  "version": "0.1.0",
+  "description": "Bottone Charlie: riscrive meglio il prompt nella casella prima dell'invio",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "patopartners"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "charlie": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/plugins/charlie"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "charlie@charlie": true
+  }
+}
